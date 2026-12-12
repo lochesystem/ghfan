@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GH Fan</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="chart.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><a href="./" aria-label="GH Fan início">GH<span>FAN</span></a><button id="pause" hidden>Pausar</button><span id="device">Teclado / toque</span></header>
+<section id="hud" hidden><div>Pontos <strong id="score">0</strong></div><div>Combo <strong id="combo">0</strong></div><div>Multiplicador <strong id="mult">1×</strong></div></section>
+<div id="stage">
+<canvas aria-label="Pista de cinco faixas"></canvas>
+<div id="feedback" aria-hidden="true"></div>
+<div id="overlay">
+<section id="menu" class="panel">
+<p class="eyebrow">SINGLEPLAYER • 03:21</p>
+<h1>The Crack<br>in the Dark</h1>
+<label>Dificuldade <select id="difficulty"><option value="easy">Fácil</option><option value="normal" selected>Normal</option><option value="hard">Difícil</option></select></label>
+<button id="start" class="primary">Jogar</button>
+<button id="settings">Configurar controle e atraso</button>
+<p id="status" role="status">Toque ou aperte a faixa quando a nota chegar à linha.</p>
+</section>
+<section id="options" class="panel" hidden>
+<h2>Controles</h2><p id="binding">Controle padrão: LB · LT · RB · RT · A</p>
+<button id="bind">Remapear cinco faixas</button><button id="reset">Restaurar padrão</button>
+<label>Ajuste de atraso <output id="offsetText">0 ms</output><input type="range" id="offset" min="-250" max="250" step="5" value="0"></label>
+<p>Use um valor positivo se seus acertos costumam chegar atrasados.</p>
+<button id="close">Voltar</button>
+</section>
+<section id="paused" class="panel" hidden><h2>Pausa</h2><button id="resume" class="primary">Continuar</button><button class="home">Voltar ao menu</button></section>
+<section id="results" class="panel" hidden><p class="eyebrow">PARTIDA CONCLUÍDA</p><h2 id="resultScore"></h2><p id="resultStats"></p><button id="retry" class="primary">Jogar novamente</button><button class="home">Voltar ao menu</button></section>
+</div>
+</div>
+<div id="pads" aria-label="Faixas"></div>
+<progress id="progress" max="1" value="0" aria-label="Progresso da música"></progress>
+<audio id="track" src="the-crack-in-the-dark.mp3" preload="auto"></audio>
+</main>
+</body>
+</html>
