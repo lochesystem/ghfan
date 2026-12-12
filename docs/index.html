@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GH Fan</title>
-<link rel="stylesheet" href="style.css?v=fullscreen-1">
+<link rel="stylesheet" href="style.css?v=landscape-guitar-1">
 <script defer src="chart.js?v=harmonic-1"></script>
 <script defer src="the-cage-chart.js"></script>
-<script defer src="game.js?v=gamesir-1"></script>
+<script defer src="game.js?v=landscape-guitar-1"></script>
 </head>
 <body>
 <main>
@@ -23,11 +23,12 @@
 <label>Música <select id="song"><option value="crack">The Crack in the Dark</option><option value="cage">The Cage</option></select></label>
 <label>Dificuldade <select id="difficulty"><option value="easy">Fácil</option><option value="normal" selected>Normal</option><option value="hard">Difícil</option></select></label>
 <button id="start" class="primary">Jogar</button>
-<button id="settings">Configurar controle e atraso</button>
+<button id="settings">Configurações</button>
 <p id="status" role="status">Toque ou aperte a faixa quando a nota chegar à linha.</p>
 </section>
 <section id="options" class="panel" hidden>
-<h2>Controles</h2><p id="binding">Controle padrão: LT · LB · RB · RT · A</p>
+<h2>Configurações</h2>
+<label>Mixagem <select id="mix"><option value="guitar">Guitarra em destaque</option><option value="original">Original</option></select></label><p id="binding">Controle padrão: LT · LB · RB · RT · A</p>
 <button id="bind">Remapear cinco faixas</button><button id="reset">Restaurar padrão</button>
 <label>Ajuste de atraso <output id="offsetText">0 ms</output><input type="range" id="offset" min="-250" max="250" step="5" value="0"></label>
 <p>Use um valor positivo se seus acertos costumam chegar atrasados.</p>
@@ -40,7 +41,7 @@
 <div id="pads" aria-label="Faixas"></div>
 <progress id="progress" max="1" value="0" aria-label="Progresso da música"></progress>
 <p id="fullscreen-status" role="status" hidden></p>
-<audio id="track" src="the-crack-in-the-dark.mp3" preload="auto"></audio>
+<audio id="track" preload="metadata"></audio>
 </main>
 </body>
 </html>

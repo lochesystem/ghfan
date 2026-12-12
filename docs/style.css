@@ -16,10 +16,10 @@ button,select{font:inherit;color:inherit;background:#272135;border:1px solid #57
 @media(max-width:460px){header{gap:6px}header a{font-size:1.05rem}.header-actions button{padding-inline:7px;font-size:.77rem}#device{font-size:.67rem;text-align:right}}
 @media(max-height:550px) and (orientation:landscape){
   main{display:flex;flex-direction:column;height:100dvh;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:env(safe-area-inset-bottom)}
-  #stage{flex:1;height:auto;min-height:0}
+  #stage{flex:1;height:auto;min-height:0;width:min(100%,calc(100dvh * 1.55));align-self:center}
   header,#hud{min-height:30px}
   header button,#pads button{height:34px;min-height:34px}
-  #pads{margin-top:4px}
+  #pads{margin-top:4px;width:min(92%,calc(100dvh * 1.426))}
   progress{margin:3px 0}
   #overlay{padding:5px;place-items:start center}
   .panel{padding:8px;margin:auto}

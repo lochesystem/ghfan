@@ -8,11 +8,13 @@ const songs = {
   cage: { title: 'The Cage', length: '03:25', src: 'the-cage.mp3', charts: cageCharts },
 };
 let songId = 'crack';
+const orientation = window.matchMedia('(orientation: landscape) and (max-height: 550px)');
 
 function selectSong() {
   const next = byId('song').value;
   const song = songs[next];
-  if (next !== songId) track.src = song.src;
+  const source = byId('mix').value === 'guitar' ? song.src.replace('.mp3', '-guitar.mp3') : song.src;
+  if (track.getAttribute('src') !== source) track.src = source;
   songId = next;
   byId('song-title').textContent = song.title;
   byId('song-meta').textContent = 'SINGLEPLAYER • ' + song.length;
@@ -45,7 +47,7 @@ const keys = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG'];
 const defaultButtons = [6, 4, 5, 7, 0];
 const padLabels = ['A','B','X','Y','LB','RB','LT','RT','Sel','Start','L3','R3','↑','↓','←','→'];
 const windows = { easy: .17, normal: .135, hard: .105 };
-const travel = 1.8;
+const portraitTravel = 1.8;
 const laneButtons = keys.map((key, lane) => {
   const button = document.createElement('button');
   button.textContent = key.at(-1);
@@ -69,6 +71,13 @@ function save(key, value) {
   try { localStorage.setItem('ghfan-' + key, JSON.stringify(value)); }
   catch { /* The current session still works without storage. */ }
 }
+
+byId('mix').value = load('mix', 'guitar') === 'original' ? 'original' : 'guitar';
+byId('mix').addEventListener('change', () => {
+  save('mix', byId('mix').value);
+  selectSong();
+});
+selectSong();
 
 let buttons = load('buttons', defaultButtons);
 if (Array.isArray(buttons) && buttons.join(',') === '4,6,5,7,0') {
@@ -319,10 +328,15 @@ new ResizeObserver(() => {
 }).observe(canvas);
 function draw(now, frameTime) {
   if (!width || !height) return;
-  const railTop = height * .035;
-  const railBottom = height * .91;
-  const x = (edge, depth) => width / 2 + (edge / 5 - .5) * width * (.70 + .22 * depth);
-  const y = depth => railTop + (railBottom - railTop) * depth;
+  const landscape = orientation.matches;
+  const targetRadius = Math.min(width * .066, height * .075, 31);
+  const railTop = Math.max(targetRadius * .55 + 3, height * .035);
+  const railBottom = Math.min(height * .91, height - targetRadius - 4);
+  const railLength = railBottom - railTop;
+  const travel = landscape ? Math.max(.7, Math.min(1.35, railLength / 280)) : portraitTravel;
+  const x = (edge, depth) => width / 2 + (edge / 5 - .5) * width *
+    (landscape ? .59 + .33 * depth : .70 + .22 * depth);
+  const y = depth => railTop + railLength * depth;
   ctx.clearRect(0, 0, width, height);
   for (let lane = 0; lane < 5; lane++) {
     ctx.beginPath();
@@ -354,7 +368,7 @@ function draw(now, frameTime) {
     const depth = Math.min(1, 1 - distance / travel);
     const unit = x(1, depth) - x(0, depth);
     const center = x(note.lane + .5, depth);
-    const radius = Math.min(unit * (.29 + .08 * depth), 28);
+    const radius = Math.min(unit * (.29 + .08 * depth), targetRadius * (.62 + .38 * depth));
     const vertical = y(depth);
     const color = colors[note.lane];
     const face = ctx.createRadialGradient(center - radius * .3, vertical - radius * .35,
@@ -377,7 +391,7 @@ function draw(now, frameTime) {
   }
   for (let lane = 0; lane < 5; lane++) {
     const center = x(lane + .5, 1);
-    const radius = Math.min(width * .066, 31);
+    const radius = targetRadius;
     ctx.beginPath();
     ctx.arc(center, y(1), radius, 0, Math.PI * 2);
     ctx.fillStyle = frameTime < flashes[lane] ? colors[lane] : '#110e18b8';
@@ -401,7 +415,10 @@ function frame(frameTime) {
     expire(now);
     byId('progress').value = track.currentTime / (track.duration || 1);
   }
-  if (frameTime > feedbackUntil || state !== 'playing') byId('feedback').textContent = '';
+  if (feedbackUntil && (frameTime > feedbackUntil || state !== 'playing')) {
+    byId('feedback').textContent = '';
+    feedbackUntil = 0;
+  }
   draw(now, frameTime);
   requestAnimationFrame(frame);
 }
