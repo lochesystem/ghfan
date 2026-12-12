@@ -18,6 +18,28 @@ function selectSong() {
   byId('song-meta').textContent = 'SINGLEPLAYER • ' + song.length;
 }
 byId('song').addEventListener('change', selectSong);
+const fullscreenButton = byId('fullscreen');
+const fullscreenStatus = byId('fullscreen-status');
+let fullscreenMessageTimer;
+
+document.addEventListener('fullscreenchange', () => {
+  const fullscreen = Boolean(document.fullscreenElement);
+  fullscreenButton.textContent = fullscreen ? 'Sair da tela cheia' : 'Tela cheia';
+  fullscreenButton.setAttribute('aria-pressed', String(fullscreen));
+});
+fullscreenButton.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+    else throw new Error('Fullscreen unavailable');
+  } catch {
+    fullscreenStatus.textContent = 'Este navegador não conseguiu abrir a tela cheia.';
+    fullscreenStatus.hidden = false;
+    clearTimeout(fullscreenMessageTimer);
+    fullscreenMessageTimer = setTimeout(() => { fullscreenStatus.hidden = true; }, 3500);
+  }
+});
+
 const colors = ['#64f5a7', '#fb6189', '#ffd750', '#60b9ff', '#ce8dff'];
 const keys = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG'];
 const defaultButtons = [4, 6, 5, 7, 0];

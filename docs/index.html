@@ -2,16 +2,16 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GH Fan</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=fullscreen-1">
 <script defer src="chart.js?v=harmonic-1"></script>
 <script defer src="the-cage-chart.js"></script>
-<script defer src="game.js?v=the-cage-1"></script>
+<script defer src="game.js?v=fullscreen-1"></script>
 </head>
 <body>
 <main>
-<header><a href="./" aria-label="GH Fan início">GH<span>FAN</span></a><button id="pause" hidden>Pausar</button><span id="device">Teclado / toque</span></header>
+<header><a href="./" aria-label="GH Fan início">GH<span>FAN</span></a><div class="header-actions"><button id="pause" hidden>Pausar</button><button id="fullscreen" type="button" aria-pressed="false">Tela cheia</button></div><span id="device">Teclado / toque</span></header>
 <section id="hud" hidden><div>Pontos <strong id="score">0</strong></div><div>Combo <strong id="combo">0</strong></div><div>Multiplicador <strong id="mult">1×</strong></div></section>
 <div id="stage">
 <canvas aria-label="Pista de cinco faixas"></canvas>
@@ -39,6 +39,7 @@
 </div>
 <div id="pads" aria-label="Faixas"></div>
 <progress id="progress" max="1" value="0" aria-label="Progresso da música"></progress>
+<p id="fullscreen-status" role="status" hidden></p>
 <audio id="track" src="the-crack-in-the-dark.mp3" preload="auto"></audio>
 </main>
 </body>
