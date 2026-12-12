@@ -6,6 +6,7 @@ const ctx = canvas.getContext('2d');
 const colors = ['#64f5a7', '#fb6189', '#ffd750', '#60b9ff', '#ce8dff'];
 const keys = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG'];
 const defaultButtons = [4, 6, 5, 7, 0];
+const padLabels = ['A','B','X','Y','LB','RB','LT','RT','Sel','Start','L3','R3','↑','↓','←','→'];
 const windows = { easy: .17, normal: .135, hard: .105 };
 const travel = 1.8;
 const laneButtons = keys.map((key, lane) => {
@@ -44,6 +45,7 @@ let remap = null;
 let previousPad = [];
 let activeGamepad = null;
 const flashes = Array(5).fill(0);
+const holdUntil = Array(5).fill(0);
 const time = () => track.currentTime - offset / 1000;
 const multiplier = () => Math.min(4, 1 + Math.floor(combo / 10));
 
@@ -67,7 +69,8 @@ function feedback(label) {
 }
 function hit(lane) {
   if (state !== 'playing') return;
-  flashes[lane] = performance.now() + 120;
+  flashes[lane] = performance.now() + 180;
+  holdUntil[lane] = performance.now() + 290;
   const now = time();
   const limit = windows[difficulty];
   expire(now);
@@ -110,6 +113,8 @@ async function start() {
   difficulty = byId('difficulty').value;
   notes = charts[difficulty].map(([at, lane]) => ({ at, lane, done: false }));
   cursor = score = combo = bestCombo = hits = 0;
+  flashes.fill(0);
+  holdUntil.fill(0);
   track.currentTime = 0;
   byId('status').textContent = 'Toque ou aperte a faixa quando a nota chegar à linha.';
   updateHud();
@@ -272,7 +277,7 @@ function draw(now, frameTime) {
   if (!width || !height) return;
   const railTop = height * .035;
   const railBottom = height * .91;
-  const x = (edge, depth) => width / 2 + (edge / 5 - .5) * width * (.15 + .77 * depth);
+  const x = (edge, depth) => width / 2 + (edge / 5 - .5) * width * (.70 + .22 * depth);
   const y = depth => railTop + (railBottom - railTop) * depth;
   ctx.clearRect(0, 0, width, height);
   for (let lane = 0; lane < 5; lane++) {
@@ -282,11 +287,12 @@ function draw(now, frameTime) {
     ctx.lineTo(x(lane + 1, 1), y(1));
     ctx.lineTo(x(lane, 1), y(1));
     ctx.closePath();
-    ctx.fillStyle = frameTime < flashes[lane] ? colors[lane] + '32' : lane % 2 ? '#1e192a' : '#181522';
+    const active = frameTime < holdUntil[lane];
+    ctx.fillStyle = active ? colors[lane] + '52' : colors[lane] + '13';
     ctx.fill();
-    ctx.strokeStyle = '#51435f';
+    ctx.strokeStyle = active ? colors[lane] : colors[lane] + '60';
     ctx.stroke();
-    laneButtons[lane].classList.toggle('active', frameTime < flashes[lane]);
+    laneButtons[lane].classList.toggle('active', active);
   }
   for (let mark = 0; mark < 10; mark++) {
     const depth = ((mark / 10 + Math.max(0, now) / travel) % 1) ** 2;
@@ -295,30 +301,46 @@ function draw(now, frameTime) {
   }
   ctx.fillStyle = '#e5d3ff';
   ctx.fillRect(x(0, 1), y(1), x(5, 1) - x(0, 1), 2);
-  for (let lane = 0; lane < 5; lane++) {
-    ctx.strokeStyle = colors[lane];
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(x(lane + .13, 1), y(1) - 7, width * .92 / 5 * .74, 14, 5);
-    ctx.stroke();
-    ctx.lineWidth = 1;
-  }
-  if (state !== 'playing' && state !== 'paused') return;
-  for (let index = cursor; index < notes.length; index++) {
+  const showNotes = state === 'playing' || state === 'paused';
+  for (let index = cursor; showNotes && index < notes.length; index++) {
     const note = notes[index];
     const distance = note.at - now;
     if (distance > travel) break;
     if (note.done) continue;
-    const depth = (1 - distance / travel) ** 2;
+    const depth = Math.min(1, 1 - distance / travel);
     const unit = x(1, depth) - x(0, depth);
-    const left = x(note.lane + .5, depth) - unit * .35;
-    const top = y(depth) - 4 - depth * 4;
-    ctx.fillStyle = colors[note.lane];
+    const center = x(note.lane + .5, depth);
+    const radius = Math.min(unit * (.20 + .10 * depth), 26);
     ctx.beginPath();
-    ctx.roundRect(left, top, unit * .7, 8 + depth * 8, 4);
+    ctx.arc(center, y(depth), radius, 0, Math.PI * 2);
+    ctx.fillStyle = colors[note.lane];
     ctx.fill();
-    ctx.fillStyle = '#ffffff9c';
-    ctx.fillRect(left + unit * .14, top + 2, unit * .42, 2);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#120e20';
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(center, y(depth), radius * .56, 0, Math.PI * 2);
+    ctx.strokeStyle = '#ffffffb0';
+    ctx.stroke();
+  }
+  for (let lane = 0; lane < 5; lane++) {
+    const center = x(lane + .5, 1);
+    const radius = Math.min(width * .055, 26);
+    ctx.beginPath();
+    ctx.arc(center, y(1), radius, 0, Math.PI * 2);
+    ctx.fillStyle = frameTime < flashes[lane] ? colors[lane] : '#110e18b8';
+    ctx.fill();
+    ctx.strokeStyle = colors[lane];
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.fillStyle = frameTime < flashes[lane] ? '#110e18' : '#fff';
+    ctx.font = `bold ${Math.max(11, radius * .8)}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(activeGamepad === null ? keys[lane].at(-1) :
+      (padLabels[buttons[lane]] ?? String(buttons[lane] + 1)), center, y(1));
   }
 }
 function frame(frameTime) {
