@@ -162,7 +162,15 @@ async function start() {
   const origin = state;
   difficulty = byId('difficulty').value;
   selectSong();
-  notes = songs[songId].charts[difficulty].map(([at, lane]) => ({ at, lane, done: false }));
+  const previousByLane = Array(5).fill(null);
+  notes = songs[songId].charts[difficulty].map(([at, lane]) => {
+    const previous = previousByLane[lane];
+    const gap = previous ? at - previous.at : Infinity;
+    if (previous) previous.neighborGap = Math.min(previous.neighborGap, gap);
+    const note = { at, lane, done: false, neighborGap: gap };
+    previousByLane[lane] = note;
+    return note;
+  });
   cursor = score = combo = bestCombo = hits = 0;
   flashes.fill(0);
   holdUntil.fill(0);
@@ -392,7 +400,13 @@ function draw(now, frameTime) {
     const sizeDepth = Math.min(1, depth);
     const unit = x(1, depth) - x(0, depth);
     const center = x(note.lane + .5, depth);
-    const radius = Math.min(unit * (.29 + .08 * sizeDepth), targetRadius * (.62 + .38 * sizeDepth));
+    // Reserve a visible gap between the outlines of neighboring notes.
+    const neighborDistance = note.neighborGap * railLength / travel;
+    const radius = Math.min(
+      unit * (.29 + .08 * sizeDepth),
+      targetRadius * (.62 + .38 * sizeDepth),
+      Math.max(.5, neighborDistance * .43 - 1),
+    );
     const vertical = y(depth);
     const color = colors[note.lane];
     const face = ctx.createRadialGradient(center - radius * .3, vertical - radius * .35,
