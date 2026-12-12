@@ -271,7 +271,7 @@ new ResizeObserver(() => {
   const scale = Math.min(devicePixelRatio || 1, 2);
   canvas.width = Math.round(width * scale);
   canvas.height = Math.round(height * scale);
-  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  if (width && height) ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
 }).observe(canvas);
 function draw(now, frameTime) {
   if (!width || !height) return;
@@ -310,23 +310,30 @@ function draw(now, frameTime) {
     const depth = Math.min(1, 1 - distance / travel);
     const unit = x(1, depth) - x(0, depth);
     const center = x(note.lane + .5, depth);
-    const radius = Math.min(unit * (.20 + .10 * depth), 26);
+    const radius = Math.min(unit * (.29 + .08 * depth), 28);
+    const vertical = y(depth);
+    const color = colors[note.lane];
+    const face = ctx.createRadialGradient(center - radius * .3, vertical - radius * .35,
+      radius * .08, center, vertical, radius);
+    face.addColorStop(0, '#fff');
+    face.addColorStop(.38, color);
+    face.addColorStop(1, color + '98');
     ctx.beginPath();
-    ctx.arc(center, y(depth), radius, 0, Math.PI * 2);
-    ctx.fillStyle = colors[note.lane];
+    ctx.arc(center, vertical, radius, 0, Math.PI * 2);
+    ctx.fillStyle = face;
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#120e20';
     ctx.stroke();
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(center, y(depth), radius * .56, 0, Math.PI * 2);
-    ctx.strokeStyle = '#ffffffb0';
+    ctx.arc(center, vertical, radius * .73, 0, Math.PI * 2);
+    ctx.strokeStyle = '#ffffff8c';
     ctx.stroke();
   }
   for (let lane = 0; lane < 5; lane++) {
     const center = x(lane + .5, 1);
-    const radius = Math.min(width * .055, 26);
+    const radius = Math.min(width * .066, 31);
     ctx.beginPath();
     ctx.arc(center, y(1), radius, 0, Math.PI * 2);
     ctx.fillStyle = frameTime < flashes[lane] ? colors[lane] : '#110e18b8';
