@@ -42,7 +42,7 @@ fullscreenButton.addEventListener('click', async () => {
 
 const colors = ['#64f5a7', '#fb6189', '#ffd750', '#60b9ff', '#ce8dff'];
 const keys = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG'];
-const defaultButtons = [4, 6, 5, 7, 0];
+const defaultButtons = [6, 4, 5, 7, 0];
 const padLabels = ['A','B','X','Y','LB','RB','LT','RT','Sel','Start','L3','R3','↑','↓','←','→'];
 const windows = { easy: .17, normal: .135, hard: .105 };
 const travel = 1.8;
@@ -71,6 +71,10 @@ function save(key, value) {
 }
 
 let buttons = load('buttons', defaultButtons);
+if (Array.isArray(buttons) && buttons.join(',') === '4,6,5,7,0') {
+  buttons = defaultButtons;
+  save('buttons', buttons);
+}
 let offset = load('offset', 0);
 let state = 'menu';
 let notes = [];
