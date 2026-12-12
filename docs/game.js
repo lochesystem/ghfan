@@ -331,19 +331,23 @@ function draw(now, frameTime) {
   const landscape = orientation.matches;
   const targetRadius = Math.min(width * .066, height * .075, 31);
   const railTop = Math.max(targetRadius * .55 + 3, height * .035);
-  const railBottom = Math.min(height * .91, height - targetRadius - 4);
-  const railLength = railBottom - railTop;
+  const hitLine = height * (landscape ? .74 : .81);
+  const railLength = hitLine - railTop;
+  if (railLength <= 0) return;
+  const tailDepth = (height - 4 - railTop) / railLength;
   const travel = landscape ? Math.max(.7, Math.min(1.35, railLength / 280)) : portraitTravel;
   const x = (edge, depth) => width / 2 + (edge / 5 - .5) * width *
-    (landscape ? .59 + .33 * depth : .70 + .22 * depth);
+    (landscape ? .59 + .33 * Math.min(depth, 1) : .70 + .22 * Math.min(depth, 1));
   const y = depth => railTop + railLength * depth;
   ctx.clearRect(0, 0, width, height);
   for (let lane = 0; lane < 5; lane++) {
     ctx.beginPath();
     ctx.moveTo(x(lane, 0), y(0));
     ctx.lineTo(x(lane + 1, 0), y(0));
-    ctx.lineTo(x(lane + 1, 1), y(1));
-    ctx.lineTo(x(lane, 1), y(1));
+    ctx.lineTo(x(lane + 1, 1), hitLine);
+    ctx.lineTo(x(lane + 1, tailDepth), y(tailDepth));
+    ctx.lineTo(x(lane, tailDepth), y(tailDepth));
+    ctx.lineTo(x(lane, 1), hitLine);
     ctx.closePath();
     const active = frameTime < holdUntil[lane];
     ctx.fillStyle = active ? colors[lane] + '52' : colors[lane] + '13';
@@ -359,16 +363,36 @@ function draw(now, frameTime) {
   }
   ctx.fillStyle = '#e5d3ff';
   ctx.fillRect(x(0, 1), y(1), x(5, 1) - x(0, 1), 2);
+  for (let lane = 0; lane < 5; lane++) {
+    const center = x(lane + .5, 1);
+    const radius = targetRadius;
+    ctx.beginPath();
+    ctx.arc(center, y(1), radius, 0, Math.PI * 2);
+    ctx.fillStyle = frameTime < flashes[lane] ? colors[lane] : '#110e18b8';
+    ctx.fill();
+    ctx.strokeStyle = colors[lane];
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.fillStyle = frameTime < flashes[lane] ? '#110e18' : '#fff';
+    ctx.font = `bold ${Math.max(11, radius * .8)}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(activeGamepad === null ? keys[lane].at(-1) :
+      (padLabels[buttons[lane]] ?? String(buttons[lane] + 1)), center, y(1));
+  }
   const showNotes = state === 'playing' || state === 'paused';
   for (let index = cursor; showNotes && index < notes.length; index++) {
     const note = notes[index];
     const distance = note.at - now;
     if (distance > travel) break;
     if (note.done) continue;
-    const depth = Math.min(1, 1 - distance / travel);
+    const depth = 1 - distance / travel;
+    if (depth > tailDepth) continue;
+    const sizeDepth = Math.min(1, depth);
     const unit = x(1, depth) - x(0, depth);
     const center = x(note.lane + .5, depth);
-    const radius = Math.min(unit * (.29 + .08 * depth), targetRadius * (.62 + .38 * depth));
+    const radius = Math.min(unit * (.29 + .08 * sizeDepth), targetRadius * (.62 + .38 * sizeDepth));
     const vertical = y(depth);
     const color = colors[note.lane];
     const face = ctx.createRadialGradient(center - radius * .3, vertical - radius * .35,
@@ -388,24 +412,6 @@ function draw(now, frameTime) {
     ctx.arc(center, vertical, radius * .73, 0, Math.PI * 2);
     ctx.strokeStyle = '#ffffff8c';
     ctx.stroke();
-  }
-  for (let lane = 0; lane < 5; lane++) {
-    const center = x(lane + .5, 1);
-    const radius = targetRadius;
-    ctx.beginPath();
-    ctx.arc(center, y(1), radius, 0, Math.PI * 2);
-    ctx.fillStyle = frameTime < flashes[lane] ? colors[lane] : '#110e18b8';
-    ctx.fill();
-    ctx.strokeStyle = colors[lane];
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.lineWidth = 1;
-    ctx.fillStyle = frameTime < flashes[lane] ? '#110e18' : '#fff';
-    ctx.font = `bold ${Math.max(11, radius * .8)}px system-ui`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(activeGamepad === null ? keys[lane].at(-1) :
-      (padLabels[buttons[lane]] ?? String(buttons[lane] + 1)), center, y(1));
   }
 }
 function frame(frameTime) {
