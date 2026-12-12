@@ -3,6 +3,21 @@ const byId = id => document.getElementById(id);
 const track = byId('track');
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
+const songs = {
+  crack: { title: 'The Crack in the Dark', length: '03:21', src: 'the-crack-in-the-dark.mp3', charts },
+  cage: { title: 'The Cage', length: '03:25', src: 'the-cage.mp3', charts: cageCharts },
+};
+let songId = 'crack';
+
+function selectSong() {
+  const next = byId('song').value;
+  const song = songs[next];
+  if (next !== songId) track.src = song.src;
+  songId = next;
+  byId('song-title').textContent = song.title;
+  byId('song-meta').textContent = 'SINGLEPLAYER • ' + song.length;
+}
+byId('song').addEventListener('change', selectSong);
 const colors = ['#64f5a7', '#fb6189', '#ffd750', '#60b9ff', '#ce8dff'];
 const keys = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG'];
 const defaultButtons = [4, 6, 5, 7, 0];
@@ -111,7 +126,8 @@ async function start() {
   if (state !== 'menu' && state !== 'results') return;
   const origin = state;
   difficulty = byId('difficulty').value;
-  notes = charts[difficulty].map(([at, lane]) => ({ at, lane, done: false }));
+  selectSong();
+  notes = songs[songId].charts[difficulty].map(([at, lane]) => ({ at, lane, done: false }));
   cursor = score = combo = bestCombo = hits = 0;
   flashes.fill(0);
   holdUntil.fill(0);
@@ -146,8 +162,9 @@ function home() {
 track.addEventListener('ended', () => {
   if (state !== 'playing') return;
   const accuracy = Math.round(hits / notes.length * 100);
-  const best = Math.max(score, load('best-' + difficulty, 0));
-  save('best-' + difficulty, best);
+  const recordKey = songId === 'crack' ? 'best-' + difficulty : 'best-' + songId + '-' + difficulty;
+  const best = Math.max(score, load(recordKey, 0));
+  save(recordKey, best);
   byId('resultScore').textContent = score.toLocaleString('pt-BR') + ' pts';
   byId('resultStats').textContent = `${hits}/${notes.length} notas (${accuracy}%) · Maior combo: ${bestCombo} · Recorde: ${best.toLocaleString('pt-BR')}`;
   show('results');
@@ -249,6 +266,7 @@ function gamepadInput() {
   const step = edges.includes(14) ? -1 : edges.includes(15) ? 1 : 0;
   if (step && active instanceof HTMLSelectElement) {
     active.selectedIndex = Math.max(0, Math.min(active.length - 1, active.selectedIndex + step));
+    active.dispatchEvent(new Event('change'));
   }
   if (step && active instanceof HTMLInputElement && active.type === 'range') {
     if (step > 0) active.stepUp(); else active.stepDown();

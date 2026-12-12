@@ -6,7 +6,8 @@
 <title>GH Fan</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="chart.js?v=harmonic-1"></script>
-<script defer src="game.js?v=round-notes-2"></script>
+<script defer src="the-cage-chart.js"></script>
+<script defer src="game.js?v=the-cage-1"></script>
 </head>
 <body>
 <main>
@@ -17,8 +18,9 @@
 <div id="feedback" aria-hidden="true"></div>
 <div id="overlay">
 <section id="menu" class="panel">
-<p class="eyebrow">SINGLEPLAYER • 03:21</p>
-<h1>The Crack<br>in the Dark</h1>
+<p class="eyebrow" id="song-meta">SINGLEPLAYER • 03:21</p>
+<h1 id="song-title">The Crack in the Dark</h1>
+<label>Música <select id="song"><option value="crack">The Crack in the Dark</option><option value="cage">The Cage</option></select></label>
 <label>Dificuldade <select id="difficulty"><option value="easy">Fácil</option><option value="normal" selected>Normal</option><option value="hard">Difícil</option></select></label>
 <button id="start" class="primary">Jogar</button>
 <button id="settings">Configurar controle e atraso</button>
